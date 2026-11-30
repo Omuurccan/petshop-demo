@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pati Durağı · Online Petshop</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: dolu, güven veren bir mahalle petshopu mağazası; kısa ve net
+   IDEA: raf düzeni. Arama çubuğu, kategori menüsü ve kampanya bantlarıyla tam bir katalog; künye ve WhatsApp sepeti mağazanın imzası
+   PICTURE: üstte kampanya kaydırıcısı (kırmızı, gece, gök mavisi paneller) ve yanında teslimat ile askıda mama kartları
+   COLOUR and TYPE: tasma kırmızısı, pirinç sarısı, gece mürekkebi, gök mavisi; Fredoka başlık + Figtree metin
+   LAYOUT: yapışkan başlıkta büyük arama; kategori çubuğu; ana sayfa bölümleri ya da filtreli katalog görünümü */
+:root{color-scheme:light dark;
+--bg:light-dark(#f7f5f9,#121019);--card:light-dark(#ffffff,#1d1a28);--ink:light-dark(#1c1a29,#f6f1ea);--mute:light-dark(#625d73,#b9b2c6);
+--line:light-dark(#e8e3ee,#2f2b3e);--soft:light-dark(#fff1ec,#261c24);--red:#e5432a;--red2:#c93520;--brass:#f2c14e;--night:#1c1a29;
+--sky:light-dark(#d6ecff,#1a2a3c);--skyink:light-dark(#0f3554,#cfeaff);--ok:#1f9d55}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-padding-top:140px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip;padding-bottom:80px}
+h1,h2,h3{font-family:Fredoka,Figtree,sans-serif;line-height:1.08;margin:0;text-wrap:balance;font-weight:700}
+h2{font-size:clamp(24px,3vw,32px)}h3{font-size:19px;font-weight:600}
+p{margin:0}a{color:inherit}
+button,input,select{font:inherit;font-size:16px;color:inherit}
+:focus-visible{outline:3px solid #5aa9ff;outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(3vw,14px)}
+.sec{margin-top:clamp(28px,4vw,48px)}
+.sh{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:14px}
+.sh a,.link{color:var(--red);font-weight:800;text-decoration:none;font-size:15px;white-space:nowrap;background:none;border:0;cursor:pointer;padding:0}
+.note{font-size:13px;color:var(--mute)}
+svg.i{width:22px;height:22px;flex:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 18px;border-radius:12px;border:0;background:var(--night);color:#fff;font-weight:800;text-decoration:none;cursor:pointer;white-space:nowrap}
+.btn.red{background:var(--red)}.btn.ok{background:var(--ok)}.btn.brass{background:var(--brass);color:var(--night)}.btn.ghost{background:transparent;border:2px solid currentColor;color:inherit}
+input[type=text],input[type=number],input[type=search],select{min-height:46px;border-radius:12px;border:2px solid var(--line);background:var(--card);padding:0 12px;width:100%}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:42px;padding:0 14px;border-radius:999px;border:2px solid var(--line);background:var(--card);font-weight:800;cursor:pointer;font-size:15px}
+.chip[aria-pressed=true]{background:var(--night);border-color:var(--night);color:#fff}
+
+/* top */
+.ann{background:var(--night);color:#fff;font-size:14px;font-weight:600}
+.ann .wrap{display:flex;gap:22px;overflow-x:auto;white-space:nowrap;padding-block:8px;scrollbar-width:none}
+.ann b{color:var(--brass)}.ann span{flex:none}
+header.top{position:sticky;top:0;z-index:30;background:var(--card);border-bottom:1px solid var(--line)}
+.hd{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;padding-block:12px}
+.logo{display:flex;align-items:center;gap:8px;font:700 22px/1 Fredoka,sans-serif;text-decoration:none;white-space:nowrap}
+.logo b{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--red);color:#fff}
+.search{position:relative}
+.search input{min-height:48px;border-radius:999px;padding-left:46px;background:var(--bg);border-color:var(--line)}
+.search>svg{position:absolute;left:16px;top:13px;width:22px;height:22px;color:var(--mute)}
+.sugg{position:absolute;left:0;right:0;top:54px;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 30px #0003;overflow:hidden;z-index:40}
+.sugg button{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;text-align:left;padding:8px 12px;border:0;background:none;cursor:pointer;border-bottom:1px solid var(--line)}
+.sugg button:hover,.sugg button:focus-visible{background:var(--soft)}
+.sugg .all{display:block;text-align:center;font-weight:800;color:var(--red);padding:12px}
+.sugg svg{width:40px;height:44px}
+.hact{display:flex;gap:8px}
+.icob{display:flex;align-items:center;gap:6px;min-height:46px;padding:0 14px;border-radius:12px;border:0;background:var(--soft);font-weight:800;cursor:pointer;text-decoration:none;white-space:nowrap}
+.icob.cart{background:var(--red);color:#fff}
+.nav{border-top:1px solid var(--line)}
+.nav .wrap{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding-block:6px}
+.nav a{flex:none;display:flex;align-items:center;gap:6px;padding:8px 12px;border-radius:10px;text-decoration:none;font-weight:800;font-size:15px}
+.nav a:hover,.nav a[aria-current=true]{background:var(--soft);color:var(--red)}
+.nav a.hot{color:var(--red)}
+@media(max-width:760px){.hd{grid-template-columns:minmax(0,1fr) auto}.search{grid-column:1/-1;order:3}.icob .t{display:none}html{scroll-padding-top:170px}}
+
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,1fr);gap:14px;margin-top:18px}
+.slides{position:relative;border-radius:22px;overflow:hidden}
+.track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:22px}
+.slide{flex:0 0 100%;scroll-snap-align:start;min-height:300px;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:center;padding:clamp(22px,4vw,44px);gap:10px}
+.slide h2{font-size:clamp(28px,4vw,44px)}
+.slide p{margin:10px 0 18px;max-width:38ch;font-size:17px}
+.slide svg.art{width:100%;max-height:230px}
+.s1{background:var(--red);color:#fff}.s1 p{color:#ffe3dc}
+.s2{background:var(--night);color:#fff}.s2 p{color:#cfc9dd}
+.s3{background:var(--sky);color:var(--skyink)}
+.sctl{position:absolute;bottom:14px;right:14px;display:flex;gap:6px}
+.sctl button{width:42px;height:42px;border-radius:50%;border:0;background:#ffffffd9;color:#1c1a29;font-weight:800;font-size:20px;cursor:pointer}
+.dots{position:absolute;bottom:26px;left:clamp(22px,4vw,44px);display:flex;gap:6px}
+.dots i{width:9px;height:9px;border-radius:50%;background:#ffffff66}.dots i.on{background:#fff;width:22px;border-radius:9px}
+.side{display:grid;gap:14px}
+.promo{border-radius:22px;padding:20px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;text-decoration:none;min-height:143px}
+.promo h3{font-size:21px}
+.promo.a{background:var(--brass);color:var(--night)}.promo.b{background:var(--card);border:1px solid var(--line)}
+@media(max-width:860px){.hero{grid-template-columns:1fr}.side{grid-template-columns:1fr 1fr}.slide{grid-template-columns:1fr;min-height:260px}.slide svg.art{display:none}}
+
+/* category tiles */
+.cats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.cat{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;align-items:flex-start;gap:8px;text-decoration:none}
+.cat .ic{width:54px;height:54px;border-radius:16px;display:grid;place-items:center}
+.cat .ic svg{width:34px;height:34px}
+.cat b{font:600 19px/1.1 Fredoka,sans-serif}.cat span{font-size:14px;color:var(--mute)}
+@media(max-width:760px){.cats{grid-template-columns:repeat(3,minmax(0,1fr))}.cat{padding:12px}}
+
+/* products */
+.row{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;scrollbar-width:thin}
+.row .prod{flex:0 0 210px;scroll-snap-align:start}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:12px}
+.prod{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:10px;display:flex;flex-direction:column;gap:6px;position:relative}
+.pimg{height:150px;border-radius:12px;display:grid;place-items:center;cursor:pointer;border:0;width:100%;padding:0;position:relative}
+.pimg svg{width:96px;height:108px}
+.plb{position:absolute;left:50%;transform:translate(-50%,-50%);font:700 10px/1.05 Fredoka,sans-serif;text-align:center;max-width:58px;pointer-events:none}
+.pbox .plb{font-size:15px;max-width:90px}
+.badges{position:absolute;top:8px;left:8px;display:flex;flex-direction:column;gap:4px;align-items:flex-start}
+.bd{font-size:12px;font-weight:800;padding:2px 8px;border-radius:999px;background:var(--night);color:#fff}
+.bd.d{background:var(--red)}.bd.n{background:var(--ok)}.bd.f{background:var(--brass);color:var(--night)}
+.br{font-size:13px;font-weight:800;color:var(--mute);text-transform:none}
+.nm{font-weight:800;line-height:1.3;font-size:15px;cursor:pointer;background:none;border:0;padding:0;text-align:left}
+.sz{font-size:13px;color:var(--mute)}
+.pr{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-top:auto}
+.price{font:700 20px/1 Fredoka,sans-serif;white-space:nowrap}
+.old{font-size:14px;color:var(--mute);text-decoration:line-through;white-space:nowrap}
+.add{min-height:42px;border-radius:10px;border:0;background:var(--red);color:#fff;font-weight:800;cursor:pointer}
+.step{display:flex;align-items:center;justify-content:space-between;background:var(--soft);border-radius:10px;padding:2px}
+.step button{width:40px;height:38px;border-radius:8px;border:0;background:var(--card);font-weight:800;cursor:pointer;font-size:18px}
+@media(max-width:600px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.pimg{height:110px}.pimg svg{width:70px;height:80px}.price{font-size:18px}.row .prod{flex-basis:170px}}
+
+/* brands */
+.brands{display:flex;flex-wrap:wrap;gap:8px}
+.brands button{min-height:48px;padding:0 18px;border-radius:14px;border:1px solid var(--line);background:var(--card);font:600 17px Fredoka,sans-serif;cursor:pointer}
+
+/* bands */
+.band{border-radius:24px;padding:clamp(20px,3.5vw,40px)}
+.pet{background:var(--red);color:#fff;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(16px,3vw,40px);align-items:center}
+.pet .f{display:grid;grid-template-columns:1.2fr .8fr;gap:10px;margin-top:16px}
+.pet label{display:block;font-weight:800;font-size:14px;margin-bottom:4px;color:#ffe3dc}
+.pet input,.pet select{border-color:transparent;color:var(--night);background:#fff}
+.pres{background:#ffffff18;border:1px solid #ffffff40;border-radius:18px;padding:18px}
+.pres .big{font:700 clamp(40px,6vw,58px)/1 Fredoka,sans-serif}
+.pres .big small{font-size:.4em}
+.pres .kv{display:flex;flex-wrap:wrap;gap:8px 22px;margin:10px 0 14px;font-weight:600}
+.pres .kv b{display:block;font:700 22px Fredoka,sans-serif}
+.mini{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.mini button{background:#fff;color:var(--night);border:0;border-radius:12px;padding:8px;text-align:left;cursor:pointer;font-size:13px;font-weight:700;line-height:1.25}
+.mini button b{display:block;font:700 16px Fredoka,sans-serif;margin-top:4px}
+@media(max-width:860px){.pet{grid-template-columns:1fr}.mini{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.whole{background:var(--night);color:#fff;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(16px,3vw,40px)}
+.whole p.l{color:#cfc9dd;margin-top:8px}
+.wl{list-style:none;margin:0;padding:0}
+.wl li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #ffffff22}
+.wl small{display:block;color:#cfc9dd;font-size:13px}
+.whole .step{background:#ffffff1a;width:auto}.whole .step button{background:#ffffff26;color:#fff}
+.wbox{display:grid;gap:10px;align-content:start}
+.wbox input,.wbox select{border-color:transparent}
+@media(max-width:860px){.whole{grid-template-columns:1fr}}
+.duo{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:14px}
+.groom{background:var(--card);border:1px solid var(--line)}
+.svc{list-style:none;margin:10px 0 14px;padding:0}
+.svc li{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.svc b{white-space:nowrap;font-family:Fredoka,sans-serif}
+.g2{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.ask{background:var(--brass);color:var(--night);display:flex;flex-direction:column;justify-content:space-between;gap:14px}
+@media(max-width:860px){.duo{grid-template-columns:1fr}.g2{grid-template-columns:1fr 1fr}}
+.info{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.info .band{background:var(--card);border:1px solid var(--line)}
+table{border-collapse:collapse;width:100%;margin-top:8px;font-size:15px}td{padding:7px 0;border-bottom:1px solid var(--line)}
+td:last-child{text-align:right;font-weight:800;white-space:nowrap}tr.today td{color:var(--red)}
+@media(max-width:860px){.info{grid-template-columns:1fr}}
+
+/* catalog */
+.crumb{font-size:14px;color:var(--mute);margin-top:18px}
+.crumb button{background:none;border:0;padding:0;color:inherit;cursor:pointer;font:inherit;text-decoration:underline}
+.ch{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;margin:8px 0 14px}
+.ch h1{font-size:clamp(28px,4vw,40px)}
+.ctools{display:flex;gap:8px;align-items:center}
+.ctools select{width:auto}
+.subs{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:12px}
+.subs .chip{flex:none}
+.cl{display:grid;grid-template-columns:250px minmax(0,1fr);gap:18px;align-items:start}
+.filt{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;display:grid;gap:16px;position:sticky;top:150px}
+.filt h3{font-size:16px;margin-bottom:6px}
+.fl{display:grid;gap:4px;max-height:220px;overflow:auto}
+.fl label{display:flex;align-items:center;gap:8px;min-height:36px;cursor:pointer;font-size:15px}
+.fl input{width:18px;height:18px;accent-color:var(--red)}
+.fl small{color:var(--mute);margin-left:auto}
+.prng{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ftog{display:none}
+.more{display:flex;justify-content:center;margin-top:18px}
+.empty{grid-column:1/-1;padding:30px;text-align:center;color:var(--mute);border:2px dashed var(--line);border-radius:18px}
+@media(max-width:860px){.cl{grid-template-columns:1fr}.filt{position:fixed;inset:auto 0 0 0;top:auto;max-height:80vh;overflow:auto;z-index:45;border-radius:22px 22px 0 0;transform:translateY(105%);transition:transform .25s}.filt.on{transform:none}.ftog{display:inline-flex}}
+
+/* modal + drawer */
+.scrim{position:fixed;inset:0;background:#0008;z-index:44;display:none}.scrim.on{display:block}
+.pm{position:fixed;inset:0;z-index:50;display:none;place-items:center;padding:14px}.pm.on{display:grid}
+.pbox{background:var(--card);border-radius:22px;width:min(820px,100%);max-height:92vh;overflow:auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);position:relative}
+.pbox .pimg{height:100%;min-height:300px;border-radius:22px 0 0 22px;cursor:default}
+.pbox .pimg svg{width:160px;height:180px}
+.pd{padding:22px;display:grid;gap:12px;align-content:start}
+.pd h2{font-size:26px}
+.sizes{display:flex;flex-wrap:wrap;gap:8px}
+.x{position:absolute;top:10px;right:10px;width:44px;height:44px;border-radius:12px;border:0;background:var(--soft);font-size:22px;font-weight:800;cursor:pointer;z-index:2}
+.hint{background:var(--soft);border-radius:12px;padding:10px 12px;font-size:15px}
+@media(max-width:700px){.pbox{grid-template-columns:1fr}.pbox .pimg{min-height:190px;border-radius:22px 22px 0 0}}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(460px,100%);background:var(--card);z-index:46;transform:translateX(100%);transition:transform .25s;display:flex;flex-direction:column}
+.drawer.on{transform:none}
+.dh{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line)}
+.dh .x{position:static}
+.db{flex:1;overflow:auto;padding:4px 18px 18px}
+.it{display:grid;grid-template-columns:minmax(0,1fr) 130px;gap:8px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.free{background:var(--soft);border-radius:12px;padding:12px;margin:14px 0;font-weight:800;font-size:14px}
+.meter{height:9px;border-radius:9px;background:var(--line);margin-top:8px;overflow:hidden}.meter i{display:block;height:100%;background:var(--ok)}
+.fs{margin-top:14px}.fs>.lb{display:block;font-weight:800;font-size:14px;margin-bottom:6px}
+.opts{display:grid;gap:8px}
+.opt{display:flex;align-items:center;gap:10px;min-height:46px;padding:8px 12px;border-radius:12px;border:2px solid var(--line);cursor:pointer;font-weight:600}
+.opt:has(input:checked){border-color:var(--night);background:var(--soft)}
+.opt input{width:20px;height:20px;accent-color:var(--red)}
+.opt small{display:block;color:var(--mute)}
+.sum{display:grid;gap:4px;margin-top:14px}.sum div{display:flex;justify-content:space-between}
+.sum .tot{font:700 22px Fredoka,sans-serif;border-top:1px solid var(--line);padding-top:8px}
+.df{padding:12px 18px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);display:grid;gap:8px}
+.mbox{background:var(--card);border-radius:22px;padding:24px;max-width:420px;width:100%}
+.toast{position:fixed;left:50%;bottom:96px;transform:translate(-50%,16px);background:var(--night);color:#fff;padding:12px 18px;border-radius:999px;font-weight:800;opacity:0;transition:.2s;z-index:70;pointer-events:none;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:35;display:grid;grid-template-columns:1fr 1fr 1.6fr;gap:8px;padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line)}
+.bar a,.bar button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:50px;border-radius:12px;border:0;font-weight:800;font-size:15px;text-decoration:none;cursor:pointer}
+.bar .c1{background:var(--soft);color:var(--ink)}.bar .c2{background:var(--ok);color:#fff}.bar .c3{background:var(--red);color:#fff}
+@media(min-width:861px){.bar{display:none}body{padding-bottom:0}}
+footer{background:var(--night);color:#d9d4e4;margin-top:48px;padding:36px 0 28px;font-size:15px}
+.fg{display:grid;grid-template-columns:1.4fr repeat(3,minmax(0,1fr));gap:22px}
+footer h3{color:#fff;font-size:17px;margin-bottom:8px}
+footer ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+footer button{background:none;border:0;padding:0;color:inherit;cursor:pointer;font:inherit;text-align:left}
+.fb{border-top:1px solid #ffffff22;margin-top:24px;padding-top:16px;font-size:13px;color:#b0a9c0}
+@media(max-width:760px){.fg{grid-template-columns:1fr 1fr}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+ <symbol id="paw" viewBox="0 0 40 40"><ellipse cx="20" cy="26" rx="10" ry="8.5" fill="currentColor"/><circle cx="9" cy="15" r="4.4" fill="currentColor"/><circle cx="16" cy="8.5" r="4.4" fill="currentColor"/><circle cx="24" cy="8.5" r="4.4" fill="currentColor"/><circle cx="31" cy="15" r="4.4" fill="currentColor"/></symbol>
+ <symbol id="i-search" viewBox="0 0 24 24"><path d="M10 2a8 8 0 0 1 6.3 12.9l5.4 5.4-1.4 1.4-5.4-5.4A8 8 0 1 1 10 2zm0 2a6 6 0 1 0 0 12 6 6 0 0 0 0-12z" fill="currentColor"/></symbol>
+ <symbol id="i-wa" viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .5l-.3.5-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.4 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.7-.1l2 1c.3.1.5.2.5.3.1.2.1.7-.1 1.3z" fill="currentColor"/></symbol>
+ <symbol id="i-phone" viewBox="0 0 24 24"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11 11 0 0 0 3.6.6 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.6 3.6a1 1 0 0 1-.25 1z" fill="currentColor"/></symbol>
+ <symbol id="i-bag" viewBox="0 0 24 24"><path d="M6 7V6a6 6 0 0 1 12 0v1h3l-1.5 14h-15L3 7zm2 0h8V6a4 4 0 0 0-8 0z" fill="currentColor"/></symbol>
+ <symbol id="i-card" viewBox="0 0 24 24"><path d="M2 6a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v2H2zm0 4h20v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2zm3 5v2h5v-2z" fill="currentColor"/></symbol>
+ <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z" fill="currentColor"/></symbol>
+ <symbol id="i-filter" viewBox="0 0 24 24"><path d="M3 5h18v2l-7 7v5l-4 2v-7L3 7z" fill="currentColor"/></symbol>
+ <symbol id="c-kedi" viewBox="0 0 48 48"><path d="M8 40V14l9 8h14l9-8v26a6 6 0 0 1-6 6H14a6 6 0 0 1-6-6z" fill="currentColor"/><circle cx="18" cy="31" r="2.6" fill="#fff"/><circle cx="30" cy="31" r="2.6" fill="#fff"/></symbol>
+ <symbol id="c-kopek" viewBox="0 0 48 48"><rect x="11" y="10" width="26" height="30" rx="12" fill="currentColor"/><path d="M11 14c-6 0-9 10-6 18 2 3 6 1 6-3z M37 14c6 0 9 10 6 18-2 3-6 1-6-3z" fill="currentColor" opacity=".7"/><circle cx="19" cy="24" r="2.4" fill="#fff"/><circle cx="29" cy="24" r="2.4" fill="#fff"/></symbol>
+ <symbol id="c-kus" viewBox="0 0 48 48"><path d="M10 30c0-11 8-20 18-20 6 0 10 4 10 9l6 2-6 3c0 10-8 16-17 16-6 0-11-4-11-10z" fill="currentColor"/><circle cx="31" cy="18" r="2.4" fill="#fff"/></symbol>
+ <symbol id="c-akvaryum" viewBox="0 0 48 48"><path d="M4 24c6-10 16-14 26-10l8-6v32l-8-6C20 38 10 34 4 24z" fill="currentColor"/><circle cx="14" cy="22" r="2.4" fill="#fff"/></symbol>
+ <symbol id="c-kemirgen" viewBox="0 0 48 48"><ellipse cx="26" cy="30" rx="17" ry="12" fill="currentColor"/><circle cx="14" cy="16" r="6" fill="currentColor"/><circle cx="26" cy="13" r="6" fill="currentColor"/><circle cx="14" cy="27" r="2.4" fill="#fff"/></symbol>
+ <symbol id="p-bag" viewBox="0 0 80 90"><path d="M14 10h52l6 74a4 4 0 0 1-4 4H12a4 4 0 0 1-4-4z" fill="currentColor"/><path d="M14 10h52l2 14H12z" fill="#000" opacity=".18"/><rect x="18" y="34" width="44" height="34" rx="8" fill="#fff"/></symbol>
+ <symbol id="p-can" viewBox="0 0 80 90"><rect x="14" y="22" width="52" height="58" rx="10" fill="currentColor"/><ellipse cx="40" cy="22" rx="26" ry="8" fill="#000" opacity=".2"/><rect x="14" y="40" width="52" height="24" fill="#fff"/></symbol>
+ <symbol id="p-box" viewBox="0 0 80 90"><path d="M8 30l32-14 32 14v48a4 4 0 0 1-4 4H12a4 4 0 0 1-4-4z" fill="currentColor"/><path d="M8 30l32 12 32-12" fill="none" stroke="#fff" stroke-width="3"/><rect x="20" y="50" width="40" height="22" rx="4" fill="#fff"/></symbol>
+ <symbol id="p-jar" viewBox="0 0 80 90"><rect x="22" y="8" width="36" height="14" rx="4" fill="#000" opacity=".3"/><rect x="16" y="20" width="48" height="62" rx="14" fill="currentColor"/><rect x="22" y="38" width="36" height="28" rx="6" fill="#fff"/></symbol>
+ <symbol id="p-toy" viewBox="0 0 80 90"><circle cx="40" cy="48" r="30" fill="currentColor"/><path d="M14 40c16 8 36 8 52 0M14 56c16-8 36-8 52 0" stroke="#fff" stroke-width="4" fill="none"/></symbol>
+ <symbol id="p-leash" viewBox="0 0 80 90"><circle cx="40" cy="52" r="26" fill="none" stroke="currentColor" stroke-width="10"/><path d="M40 26V6" stroke="currentColor" stroke-width="8" stroke-linecap="round"/><circle cx="40" cy="80" r="7" fill="#f2c14e"/></symbol>
+ <symbol id="p-bone" viewBox="0 0 80 90"><path d="M22 30a9 9 0 1 1 10 10l16 16a9 9 0 1 1 10 10 9 9 0 1 1-10-10L32 40a9 9 0 1 1-10-10z" fill="currentColor"/></symbol>
+ <symbol id="p-bed" viewBox="0 0 80 90"><ellipse cx="40" cy="60" rx="34" ry="18" fill="currentColor"/><ellipse cx="40" cy="54" rx="24" ry="11" fill="#fff" opacity=".85"/></symbol>
+ <symbol id="p-cage" viewBox="0 0 80 90"><path d="M14 80V38a26 26 0 0 1 52 0v42z" fill="none" stroke="currentColor" stroke-width="5"/><path d="M27 80V20M40 80V12M53 80V20M14 58h52" stroke="currentColor" stroke-width="4"/><rect x="8" y="78" width="64" height="8" rx="3" fill="currentColor"/></symbol>
+</defs></svg>
+
+<div class="ann"><div class="wrap"><span><b>750 TL</b> üzeri teslimat ücretsiz</span><span>Atakum ve İlkadım'a <b>aynı gün</b> teslimat</span><span>Kapıda kartla ödeme</span><span><b>Toptan</b> fiyat için bize yazın</span></div></div>
+<header class="top">
+ <div class="wrap hd">
+  <a class="logo" href="#" data-home><b><svg class="i" style="width:20px;height:20px"><use href="#paw"/></svg></b><span class="sname">Pati Durağı</span></a>
+  <div class="search" role="search">
+   <svg><use href="#i-search"/></svg>
+   <input type="search" id="q" placeholder="Mama, kum, marka ya da ürün ara…" aria-label="Ürün ara" autocomplete="off">
+   <div class="sugg" id="sugg" hidden></div>
+  </div>
+  <div class="hact">
+   <a class="icob" id="hWa" href="#" target="_blank" rel="noopener" aria-label="WhatsApp"><svg class="i"><use href="#i-wa"/></svg><span class="t">WhatsApp</span></a>
+   <button class="icob cart" id="openCart" type="button"><svg class="i"><use href="#i-bag"/></svg><span id="hdTotal">Sepet</span></button>
+  </div>
+ </div>
+ <nav class="nav" aria-label="Kategoriler"><div class="wrap" id="nav"></div></nav>
+</header>
+
+<main id="home" class="wrap">
+ <section class="hero" aria-label="Kampanyalar">
+  <div class="slides">
+   <div class="track" id="track">
+    <div class="slide s1"><div><h2>Mamalarda haftanın fırsatları</h2><p>Seçili kedi ve köpek mamalarında indirim; Atakum ve İlkadım'a bugün kapında.</p><a class="btn brass" href="#firsatlar">Fırsatlara bak</a></div>
+     <svg class="art" viewBox="0 0 260 220" aria-hidden="true"><ellipse cx="130" cy="205" rx="110" ry="12" fill="#0003"/><use href="#p-bag" x="20" y="20" width="130" height="180" style="color:#f2c14e"/><use href="#p-bag" x="120" y="50" width="110" height="150" style="color:#1c1a29"/><circle cx="210" cy="50" r="38" fill="#fff"/><text x="210" y="58" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="26" fill="#e5432a">%20</text></svg></div>
+    <div class="slide s2"><div><h2>Toptan sipariş: çuval ve koli fiyatı</h2><p>Dükkânlar, barınaklar ve sokak hayvanı gönüllüleri için miktarı seçin, teklif WhatsApp'tan gelsin.</p><a class="btn brass" href="#toptan">Toptan fiyat iste</a></div>
+     <svg class="art" viewBox="0 0 260 220" aria-hidden="true"><ellipse cx="130" cy="205" rx="110" ry="12" fill="#0006"/><use href="#p-box" x="10" y="70" width="120" height="135" style="color:#f2c14e"/><use href="#p-box" x="120" y="70" width="120" height="135" style="color:#e5432a"/><use href="#p-box" x="65" y="0" width="120" height="135" style="color:#8ea4ff"/></svg></div>
+    <div class="slide s3"><div><h2>Dostunu tanıt, maması bitmeden hatırlatalım</h2><p>Kilosunu ve yaşını yaz; günlük porsiyonu ve torbanın bitiş tarihini hesaplayalım.</p><a class="btn" href="#dostun">Hemen hesapla</a></div>
+     <svg class="art" viewBox="0 0 260 220" aria-hidden="true"><path d="M0 20Q130 80 260 20v26Q130 106 0 46z" fill="#1c1a29"/><circle cx="130" cy="82" r="12" fill="none" stroke="#9aa3b5" stroke-width="6"/><circle cx="130" cy="150" r="62" fill="#f2c14e"/><circle cx="130" cy="150" r="62" fill="none" stroke="#c7922a" stroke-width="6"/><text x="130" y="160" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="30" fill="#3b2a0a">Pamuk</text></svg></div>
+   </div>
+   <div class="dots" id="dots"><i class="on"></i><i></i><i></i></div>
+   <div class="sctl"><button type="button" id="prev" aria-label="Önceki kampanya">‹</button><button type="button" id="next" aria-label="Sonraki kampanya">›</button></div>
+  </div>
+  <div class="side">
+   <a class="promo a" href="#ziyaret"><h3>Aynı gün teslimat</h3><span>Atakum, İlkadım, Canik · 750 TL üzeri ücretsiz</span></a>
+   <a class="promo b" href="#askida"><h3>Askıda mama</h3><span class="note">Sepetine 1 kg ekle, sokak dostlarına ulaştıralım.</span></a>
+  </div>
+ </section>
+
+ <section class="sec"><div class="sh"><h2>Kategoriler</h2></div><div class="cats" id="cats"></div></section>
+ <section class="sec"><div class="sh"><h2>Fırsat ürünleri</h2><a href="#firsatlar">Tümünü gör</a></div><div class="row" id="rowDeal"></div></section>
+ <section class="sec"><div class="sh"><h2>Çok satanlar</h2><a href="#tum-urunler">Tüm ürünler</a></div><div class="grid" id="gridBest"></div><p class="note" style="margin-top:10px">Örnek ürün ve fiyatlar; her dükkânın kendi listesi buraya gelir.</p></section>
+
+ <section class="sec" id="dostun">
+  <div class="band pet">
+   <div>
+    <h2>Dostunu tanıt, gerisini biz hatırlayalım</h2>
+    <div class="f">
+     <div><label for="pName">Adı</label><input id="pName" type="text" maxlength="14" placeholder="Örn. Pamuk" autocomplete="off"></div>
+     <div><label for="pKg">Kilosu (kg)</label><input id="pKg" type="number" inputmode="decimal" min="0.5" max="80" step="0.1" value="4"></div>
+     <div><label for="pSp">Türü</label><select id="pSp"><option value="kedi">Kedi</option><option value="kopek">Köpek</option></select></div>
+     <div><label for="pAge">Yaşı</label><select id="pAge"><option value="yavru">Yavru</option><option value="yetiskin">Yetişkin</option><option value="kisir" selected>Kısırlaştırılmış</option><option value="yasli">Yaşlı</option></select></div>
+    </div>
+   </div>
+   <div class="pres" aria-live="polite">
+    <div style="font-weight:800" id="pLbl">Günlük kuru mama</div>
+    <div class="big" id="pG">60 <small>g</small></div>
+    <div class="kv"><div>2 kg torba yeter<b id="pDays">33 gün</b></div><div>Bitiş<b id="pEnd">—</b></div></div>
+    <button class="btn brass" id="pRemind" type="button"><svg class="i"><use href="#i-wa"/></svg>Bitmeden hatırlatın</button>
+    <div class="mini" id="pMini"></div>
+   </div>
+  </div>
+ </section>
+
+ <section class="sec"><div class="sh"><h2>Markalar</h2></div><div class="brands" id="brands"></div></section>
+
+ <section class="sec" id="toptan">
+  <div class="band whole">
+   <div><h2>Toptan sipariş</h2><p class="l">Çuval ve koli fiyatı: dükkânlar, barınaklar ve gönüllüler için. Miktarı seçin, teklif aynı gün WhatsApp'tan gelsin.</p><ul class="wl" id="wList" style="margin-top:12px"></ul></div>
+   <form class="wbox" id="wForm" novalidate>
+    <div><label class="note" style="color:#cfc9dd;font-weight:800" for="wWho">İşletme ya da gönüllü adı</label><input id="wWho" type="text" placeholder="Örn. Atakum Sokak Dostları"></div>
+    <div><label class="note" style="color:#cfc9dd;font-weight:800" for="wZone">Teslim yeri</label><select id="wZone"></select></div>
+    <button class="btn brass" type="submit"><svg class="i"><use href="#i-wa"/></svg>Toptan fiyat iste</button>
+    <p class="note" id="wErr" role="alert" style="color:#ffb4a6;min-height:20px"></p>
+   </form>
+  </div>
+ </section>
+
+ <section class="sec duo">
+  <div class="band groom" id="kuafor">
+   <h2>Kuaför randevusu</h2>
+   <ul class="svc" id="svc"></ul>
+   <div class="g2"><select id="gSvc" aria-label="Hizmet"></select><select id="gDay" aria-label="Gün"></select><select id="gTime" aria-label="Saat"></select></div>
+   <button class="btn" id="gSend" type="button" style="margin-top:10px;width:100%"><svg class="i"><use href="#i-wa"/></svg>Randevu iste</button>
+  </div>
+  <div class="band ask" id="askida">
+   <div><h2>Askıda mama</h2><p style="margin-top:8px">Sepetinize 1 kg mama ekleyin; biriktirip Samsun'daki sokak hayvanı gönüllülerine ulaştırıyoruz.</p></div>
+   <button class="btn" type="button" id="askBtn">Askıya 1 kg ekle · 120 TL</button>
+  </div>
+ </section>
+
+ <section class="sec info" id="ziyaret">
+  <div class="band"><h3>Teslimat</h3><table><tbody id="zones"></tbody></table></div>
+  <div class="band"><h3>Çalışma saatleri</h3><table><tbody id="hours"></tbody></table></div>
+  <div class="band"><h3>Mağazamız</h3><p style="margin-top:8px;font-weight:600" id="addr"></p><p class="note" id="phoneTxt" style="font-size:15px;margin-top:4px"></p><div class="chips" style="margin-top:12px"><a class="btn" id="mapBtn" href="#" target="_blank" rel="noopener"><svg class="i"><use href="#i-pin"/></svg>Yol tarifi</a><a class="btn ghost" id="revBtn" href="#" target="_blank" rel="noopener">Yorum yaz</a></div></div>
+ </section>
+</main>
+
+<main id="catalog" class="wrap" hidden>
+ <div class="crumb" id="crumb"></div>
+ <div class="ch"><div><h1 id="cTitle">Tüm ürünler</h1><p class="note" id="cCount" style="font-size:15px"></p></div>
+  <div class="ctools"><button class="btn ghost ftog" id="fOpen" type="button"><svg class="i"><use href="#i-filter"/></svg>Filtrele</button>
+   <select id="sort" aria-label="Sırala"><option value="rec">Önerilen</option><option value="asc">Fiyat: artan</option><option value="desc">Fiyat: azalan</option><option value="disc">En çok indirim</option><option value="name">İsim (A–Z)</option></select></div></div>
+ <div class="subs" id="subs" role="group" aria-label="Alt kategori"></div>
+ <div class="cl">
+  <aside class="filt" id="filt" aria-label="Filtreler">
+   <div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">Filtreler</h3><button class="link" id="fClear" type="button">Temizle</button></div>
+   <div><h3>Tür</h3><div class="fl" id="fSp"></div></div>
+   <div><h3>Marka</h3><div class="fl" id="fBr"></div></div>
+   <div><h3>Fiyat (TL)</h3><div class="prng"><input type="number" id="pMin" placeholder="En az" inputmode="numeric" aria-label="En az fiyat"><input type="number" id="pMax" placeholder="En çok" inputmode="numeric" aria-label="En çok fiyat"></div></div>
+   <label class="opt"><input type="checkbox" id="fDisc"><span>Sadece indirimli</span></label>
+   <button class="btn red ftog" id="fDone" type="button">Sonuçları göster</button>
+  </aside>
+  <div><div class="grid" id="cGrid"></div><div class="more"><button class="btn ghost" id="moreBtn" type="button">Daha fazla göster</button></div></div>
+ </div>
+</main>
+
+<footer>
+ <div class="wrap">
+  <div class="fg">
+   <div><div class="logo" style="color:#fff"><b><svg class="i" style="width:20px;height:20px"><use href="#paw"/></svg></b><span class="sname">Pati Durağı</span></div><p style="margin-top:10px">Kedi, köpek, kuş, akvaryum ve kemirgen dostlarınız için doğru ürün, doğru fiyat. Siparişleriniz WhatsApp'tan, kapınıza aynı gün.</p></div>
+   <div><h3>Kategoriler</h3><ul id="fCats"></ul></div>
+   <div><h3>Alışveriş</h3><ul><li><button type="button" data-go="firsatlar">Fırsatlar</button></li><li><a href="#toptan">Toptan sipariş</a></li><li><a href="#kuafor">Kuaför randevusu</a></li><li><a href="#ziyaret">Teslimat bölgeleri</a></li></ul></div>
+   <div><h3>İletişim</h3><ul><li id="fAddr"></li><li id="fPhone"></li><li id="fHours"></li></ul></div>
+  </div>
+  <div class="fb">Bu sayfa örnek bir tasarımdır; ürünler ve fiyatlar örnektir, dükkânınızın bilgileriyle kişiselleştirilir.</div>
+ </div>
+</footer>
+
+<nav class="bar" aria-label="Hızlı erişim"><a class="c1" id="bCall" href="#"><svg class="i"><use href="#i-phone"/></svg>Ara</a><a class="c2" id="bWa" href="#" target="_blank" rel="noopener"><svg class="i"><use href="#i-wa"/></svg>Yaz</a><button class="c3" id="bCart" type="button"><svg class="i"><use href="#i-bag"/></svg><span id="bTotal">Sepet boş</span></button></nav>
+
+<div class="scrim" id="scrim"></div>
+<div class="pm" id="pm" role="dialog" aria-modal="true" aria-labelledby="pmName"><div class="pbox" id="pbox"></div></div>
+<aside class="drawer" id="drawer" aria-label="Sepet" aria-hidden="true">
+ <div class="dh"><h3>Sepetiniz</h3><button class="x" id="closeCart" type="button" aria-label="Sepeti kapat">×</button></div>
+ <div class="db">
+  <div id="items"></div><div class="free" id="free"></div>
+  <div class="fs"><span class="lb">Teslimat</span><div class="chips" id="dMode"><button class="chip" type="button" data-v="eve" aria-pressed="true">Eve getirin</button><button class="chip" type="button" data-v="al" aria-pressed="false">Mağazadan alırım</button></div></div>
+  <div class="fs" id="zoneSec"><label class="lb" for="cZone">Bölge</label><select id="cZone"></select></div>
+  <div class="fs"><label class="lb" for="cSlot">Zaman</label><select id="cSlot"></select></div>
+  <div class="fs"><span class="lb">Ödeme</span><div class="opts" id="pay"></div></div>
+  <div class="fs"><label class="lb" for="cName">Adınız ve adres notu</label><input id="cName" type="text" autocomplete="name" placeholder="Örn. Ayşe, Körfez Mah. 3. kat"></div>
+  <div class="sum" id="sum"></div>
+ </div>
+ <div class="df"><button class="btn red" id="payBtn" type="button" hidden><svg class="i"><use href="#i-card"/></svg><span id="payTxt">Kartla öde</span></button><a class="btn ok" id="sendCart" href="#" target="_blank" rel="noopener"><svg class="i"><use href="#i-wa"/></svg>Siparişi WhatsApp'tan gönder</a></div>
+</aside>
+<div class="pm" id="modal" role="dialog" aria-modal="true" aria-labelledby="mT"><div class="mbox"><h3 id="mT">Güvenli ödeme sayfası</h3><p class="note" id="mP" style="font-size:15px;margin-top:8px"></p><button class="btn" id="mClose" type="button" style="margin-top:16px;width:100%">Tamam</button></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+/* === DÜKKÂN AYARLARI === */
+const SHOP={name:"Pati Durağı",whatsapp:"",phone:"",phoneText:"0 (5xx) xxx xx xx",address:"Örnek Mah. Sahil Cad. No: 1, Atakum / Samsun",
+ maps:"https://www.google.com/maps/search/?api=1&query=Atakum+Samsun+petshop",review:"https://www.google.com/maps/search/?api=1&query=Atakum+Samsun+petshop",payLink:"",freeOver:750,fee:50,
+ hours:[["Pazar",10,22],["Pazartesi",9,23],["Salı",9,23],["Çarşamba",9,23],["Perşembe",9,23],["Cuma",9,23],["Cumartesi",9,23]],
+ zones:[["Atakum",0,"Aynı gün"],["İlkadım",0,"Aynı gün"],["Canik",0,"Aynı gün, 15:00'e kadar"],["Tekkeköy",1,"Ertesi gün"],["19 Mayıs",1,"Ertesi gün"]]};
+const SP={kedi:["Kedi","#e5432a"],kopek:["Köpek","#2c5bd6"],kus:["Kuş","#1f9d55"],akvaryum:["Akvaryum","#0e8fb3"],kemirgen:["Kemirgen","#b7791f"]};
+const SUB={kedi:["Kuru mama","Yaş mama","Ödül maması","Kedi kumu","Bakım ve sağlık","Oyuncak","Aksesuar"],kopek:["Kuru mama","Yaş mama","Ödül ve kemik","Tasma ve gezdirme","Bakım ve sağlık","Oyuncak","Yatak"],kus:["Yem","Kafes ve aksesuar","Vitamin"],akvaryum:["Yem","Filtre ve ekipman","Su bakımı","Dekor"],kemirgen:["Yem","Talaş","Kafes","Ödül"]};
+/* [tür, alt kategori no, marka, ad, şekil, [[boy,fiyat,kg]], eski fiyat oranı, rozet, yaş] — örnek veri */
+const RAW=[
+["kedi",0,"Royal Canin","Sterilised 37 kısır kedi maması","bag",[["2 kg",1690,2],["4 kg",3190,4],["10 kg",7290,10]],1.25,"b","kisir"],
+["kedi",0,"Royal Canin","Kitten yavru kedi maması","bag",[["2 kg",1790,2],["4 kg",3390,4]],0,"","yavru"],
+["kedi",0,"Royal Canin","Light Weight Care","bag",[["1,5 kg",1499,1.5],["3 kg",2790,3]],1.5,"",""],
+["kedi",0,"Pro Plan","Sterilised somonlu kısır kedi maması","bag",[["1,5 kg",1290,1.5],["3 kg",2390,3],["10 kg",6990,10]],0,"b","kisir"],
+["kedi",0,"Pro Plan","Adult tavuklu yetişkin kedi maması","bag",[["1,5 kg",1190,1.5],["3 kg",2190,3]],1.2,"","yetiskin"],
+["kedi",0,"Hill's","Science Plan Adult tavuklu","bag",[["1,5 kg",1390,1.5],["7 kg",5890,7]],0,"","yetiskin"],
+["kedi",0,"Hill's","Science Plan Kitten","bag",[["1,5 kg",1450,1.5]],0,"n","yavru"],
+["kedi",0,"N&D","Tahılsız tavuk ve nar","bag",[["1,5 kg",1590,1.5],["5 kg",4690,5]],0,"b","yetiskin"],
+["kedi",0,"N&D","Ocean ringa balığı ve portakal","bag",[["1,5 kg",1690,1.5]],1.15,"",""],
+["kedi",0,"Reflex","Plus kısır kedi maması tavuklu","bag",[["1,5 kg",590,1.5],["15 kg",4490,15]],0,"","kisir"],
+["kedi",0,"Reflex","Plus yavru kedi maması","bag",[["2 kg",690,2]],0,"","yavru"],
+["kedi",0,"Brit Care","Senior yaşlı kedi maması","bag",[["2 kg",1390,2]],0,"","yasli"],
+["kedi",0,"Me-O","Yetişkin kedi maması ton balıklı","bag",[["1,2 kg",390,1.2],["7 kg",1890,7]],1.2,"",""],
+["kedi",0,"Felix","Yetişkin kedi maması tavuklu","bag",[["1 kg",320,1],["4 kg",1150,4]],0,"",""],
+["kedi",1,"Felix","Sos içinde yaş mama, 12'li","can",[["85 g x 12",420]],0,"b",""],
+["kedi",1,"Whiskas","Pouch karışık paket, 12'li","can",[["85 g x 12",390]],1.25,"",""],
+["kedi",1,"Royal Canin","Sterilised sos içinde, 12'li","can",[["85 g x 12",890]],0,"",""],
+["kedi",1,"Pro Plan","Kitten hindili pouch, 10'lu","can",[["85 g x 10",690]],0,"n","yavru"],
+["kedi",1,"Me-O","Ton balıklı konserve","can",[["400 g",95]],0,"",""],
+["kedi",1,"N&D","Tahılsız yaş mama tavuklu","can",[["70 g",85],["70 g x 12",960]],0,"",""],
+["kedi",1,"Brit Care","Pate somonlu, 6'lı","can",[["100 g x 6",480]],1.15,"",""],
+["kedi",2,"Dreamies","Peynirli ödül maması","jar",[["60 g",110]],0,"b",""],
+["kedi",2,"Me-O","Sıvı ödül, tavuk ve ciğer","jar",[["15 g x 4",79]],0,"",""],
+["kedi",2,"GimCat","Malt macunu tüy yumağı","jar",[["50 g",180]],0,"",""],
+["kedi",2,"Temptations","Somonlu ödül","jar",[["60 g",105]],1.3,"",""],
+["kedi",3,"Ever Clean","Extra Strong topaklanan kum","box",[["6 L",520],["10 L",790]],0,"b",""],
+["kedi",3,"Golden","Topaklanan bentonit kum kokusuz","box",[["10 L",290],["20 L",530]],1.2,"",""],
+["kedi",3,"Pati Durağı","Ekonomik kalın taneli kum","box",[["10 L",190]],0,"",""],
+["kedi",3,"Catsan","Hijyen kumu","box",[["10 L",360]],0,"",""],
+["kedi",3,"Moderna","Kapalı kedi tuvaleti","box",[["Orta boy",890]],0,"n",""],
+["kedi",4,"Beaphar","Kedi şampuanı","jar",[["200 ml",240]],0,"",""],
+["kedi",4,"GimCat","Multivitamin macun","jar",[["100 g",290]],0,"",""],
+["kedi",4,"Bio PetActive","Tüy dökümü önleyici","jar",[["100 ml",260]],1.2,"",""],
+["kedi",4,"Pati Durağı","Tarak ve fırça seti","toy",[["2'li",210]],0,"",""],
+["kedi",5,"Kong","Kedi otu doldurulmuş peluş","toy",[["Tek",180]],0,"",""],
+["kedi",5,"Trixie","Lazer ve tüy oyuncak seti","toy",[["3'lü",240]],0,"b",""],
+["kedi",5,"Pati Durağı","Sisal tırmalama tahtası","box",[["60 cm",650],["90 cm",990]],1.2,"",""],
+["kedi",5,"Madpet","Kedi tüneli","toy",[["Tek",340]],0,"",""],
+["kedi",6,"Ferplast","Kedi taşıma çantası","box",[["Orta boy",1190]],0,"",""],
+["kedi",6,"Trixie","Çelik mama ve su kabı","bed",[["2'li",260]],0,"",""],
+["kedi",6,"Pati Durağı","Peluş kedi yatağı","bed",[["50 cm",690]],1.25,"n",""],
+["kopek",0,"Royal Canin","Medium Adult orta ırk","bag",[["4 kg",2690,4],["15 kg",8490,15]],0,"b","yetiskin"],
+["kopek",0,"Royal Canin","Mini Puppy küçük ırk yavru","bag",[["2 kg",1490,2],["4 kg",2790,4]],1.15,"","yavru"],
+["kopek",0,"Pro Plan","Medium Adult tavuklu","bag",[["3 kg",1890,3],["14 kg",6990,14]],0,"","yetiskin"],
+["kopek",0,"Pro Plan","Large Puppy büyük ırk yavru","bag",[["12 kg",6490,12]],0,"n","yavru"],
+["kopek",0,"Hill's","Science Plan Mature 7+","bag",[["2,5 kg",1790,2.5]],0,"","yasli"],
+["kopek",0,"N&D","Kuzu ve yaban mersini","bag",[["2,5 kg",1990,2.5],["12 kg",7490,12]],1.15,"b",""],
+["kopek",0,"Reflex","Plus kuzulu yetişkin köpek","bag",[["3 kg",790,3],["15 kg",3290,15]],0,"","yetiskin"],
+["kopek",0,"Brit Care","Light kilo kontrol","bag",[["3 kg",1490,3]],0,"","kisir"],
+["kopek",0,"Pedigree","Biftekli yetişkin köpek","bag",[["3 kg",590,3],["15 kg",2390,15]],1.2,"","yetiskin"],
+["kopek",0,"Pati Durağı","Sokak dostları maması","bag",[["15 kg",1290,15],["20 kg",1590,20]],0,"",""],
+["kopek",1,"Pedigree","Sığır etli konserve, 6'lı","can",[["400 g x 6",450]],0,"b",""],
+["kopek",1,"Royal Canin","Mini Adult pouch, 12'li","can",[["85 g x 12",890]],0,"",""],
+["kopek",1,"N&D","Tahılsız kuzulu yaş mama","can",[["285 g",160]],1.2,"",""],
+["kopek",2,"Pedigree","Dentastix diş bakım ödülü","bone",[["7'li",210],["28'li",690]],0,"b",""],
+["kopek",2,"Pati Durağı","Doğal manda kulağı","bone",[["5'li",290]],0,"n",""],
+["kopek",2,"Trixie","Tavuklu çubuk ödül","bone",[["100 g",150]],1.2,"",""],
+["kopek",2,"Kong","Kauçuk ödül topu","toy",[["M",390]],0,"",""],
+["kopek",3,"Flexi","Otomatik gezdirme kayışı","leash",[["5 m",890],["8 m",1190]],0,"b",""],
+["kopek",3,"Pati Durağı","Ayarlanabilir göğüs tasması","leash",[["S",420],["M",540],["L",620]],1.2,"",""],
+["kopek",3,"Trixie","Reflektörlü boyun tasması","leash",[["M",290]],0,"",""],
+["kopek",4,"Beaphar","Köpek şampuanı","jar",[["250 ml",230]],0,"",""],
+["kopek",4,"Bio PetActive","Eklem desteği tablet","jar",[["60'lı",420]],0,"n",""],
+["kopek",4,"Pati Durağı","Dışkı torbası","box",[["8 rulo",160]],0,"b",""],
+["kopek",5,"Kong","Classic kauçuk oyuncak","toy",[["M",450],["L",560]],0,"",""],
+["kopek",5,"Trixie","Halat diş oyuncağı","toy",[["Tek",190]],1.25,"",""],
+["kopek",5,"Pati Durağı","Sesli peluş oyuncak","toy",[["Tek",150]],0,"",""],
+["kopek",6,"Pati Durağı","Ortopedik köpek yatağı","bed",[["M",1490],["L",1990]],1.2,"",""],
+["kopek",6,"Ferplast","Plastik köpek kulübesi","box",[["Orta boy",2890]],0,"",""],
+["kus",0,"Vitakraft","Muhabbet kuşu yemi","bag",[["1 kg",140]],0,"b",""],
+["kus",0,"Versele-Laga","Kanarya yemi","bag",[["1 kg",190]],0,"",""],
+["kus",0,"Pati Durağı","Paraket ve sultan yemi","bag",[["1 kg",170]],1.2,"",""],
+["kus",1,"Ferplast","Muhabbet kuşu kafesi","cage",[["Orta boy",1290]],0,"",""],
+["kus",1,"Trixie","Kumlu tünek seti","toy",[["4'lü",95]],0,"",""],
+["kus",1,"Pati Durağı","Kuş banyosu","box",[["Tek",120]],0,"n",""],
+["kus",2,"Versele-Laga","Kuş vitamini damla","jar",[["30 ml",130]],0,"",""],
+["akvaryum",0,"Tetra","TetraMin pul yem","jar",[["100 ml",150],["250 ml",290]],0,"b",""],
+["akvaryum",0,"JBL","Japon balığı yemi","jar",[["250 ml",210]],1.2,"",""],
+["akvaryum",0,"Tetra","Pleco tablet","jar",[["150 ml",230]],0,"",""],
+["akvaryum",1,"Eheim","Akvaryum iç filtresi","box",[["60 L",890]],0,"",""],
+["akvaryum",1,"Tetra","Akvaryum ısıtıcı","box",[["100 W",590]],0,"",""],
+["akvaryum",1,"Pati Durağı","Hava motoru","box",[["Tek çıkış",290]],1.2,"",""],
+["akvaryum",2,"Tetra","AquaSafe su düzenleyici","jar",[["100 ml",160]],0,"b",""],
+["akvaryum",2,"JBL","Bakteri kültürü","jar",[["100 ml",240]],0,"",""],
+["akvaryum",3,"Pati Durağı","Doğal görünümlü dekor kaya","box",[["Orta",210]],0,"n",""],
+["akvaryum",3,"Pati Durağı","Renkli akvaryum çakılı","box",[["2 kg",120]],0,"",""],
+["kemirgen",0,"Vitakraft","Hamster yemi","bag",[["800 g",150]],0,"b",""],
+["kemirgen",0,"Versele-Laga","Tavşan yemi","bag",[["1 kg",230]],0,"",""],
+["kemirgen",1,"Pati Durağı","Tozsuz talaş","box",[["15 L",170]],1.2,"",""],
+["kemirgen",1,"Versele-Laga","Kâğıt altlık","box",[["10 L",260]],0,"",""],
+["kemirgen",2,"Ferplast","Hamster kafesi","cage",[["Orta boy",990]],0,"",""],
+["kemirgen",3,"Vitakraft","Kraker ödül","bone",[["2'li",90]],0,"n",""]
+];
+const COLS=["#e5432a","#2c5bd6","#1f9d55","#b7791f","#7b3fbf","#0e8fb3","#c93520","#1c1a29","#d9822b"];
+const hash=s=>[...s].reduce((a,c)=>a*31+c.charCodeAt(0)>>>0,7);
+const P=RAW.map((r,i)=>({id:i+1,sp:r[0],sub:SUB[r[0]][r[1]],br:r[2],n:r[3],f:r[4],sz:r[5].map(([l,p,kg])=>({l,p,kg})),o:r[6],b:r[7],age:r[8],col:COLS[hash(r[2])%COLS.length],rank:(hash(r[3])%97)+(r[7]==="b"?200:0)}));
+const ASK={id:999,sp:"",sub:"",br:"Askıda mama",n:"Sokak dostları için 1 kg",f:"bag",sz:[{l:"1 kg",p:120}],o:0,b:"",col:"#f2c14e"};
+const ALL=[...P,ASK],byId=id=>ALL.find(p=>p.id==id);
+const SVC=[["Kedi banyosu ve tarama",450],["Köpek banyosu, küçük ırk",550],["Köpek banyo + tıraş",900],["Tırnak kesimi",150]];
+
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+const tl=n=>Math.round(n).toLocaleString("tr-TR")+" TL";
+const norm=s=>s.toLocaleLowerCase("tr").replace(/[çğıöşü]/g,c=>({ç:"c",ğ:"g",ı:"i",ö:"o",ş:"s",ü:"u"}[c]));
+const wa=t=>"https://wa.me/"+(SHOP.whatsapp||"")+"?text="+encodeURIComponent(t);
+const st={get(k,d){try{const v=localStorage.getItem("pd3-"+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem("pd3-"+k,JSON.stringify(v))}catch(e){}}};
+const toast=t=>{const e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on"),1800)};
+const now=new Date(new Date().toLocaleString("en-US",{timeZone:"Europe/Istanbul"}));
+const addD=(d,n)=>new Date(d.getTime()+n*864e5),fmtD=d=>d.toLocaleDateString("tr-TR",{day:"numeric",month:"long"});
+const oldP=p=>p.o?Math.round(p.sz[0].p*p.o/10)*10:0;
+const LT={bag:55,can:58,jar:58,box:66};
+const lbl=p=>LT[p.f]?'<span class="plb" style="top:'+LT[p.f]+'%">'+esc(p.br)+'</span>':'';
+const pct=p=>p.o?Math.round((1-1/p.o)*100):0;
+
+/* shop info */
+$$(".sname").forEach(e=>e.textContent=SHOP.name);
+$("#addr").textContent=SHOP.address;$("#phoneTxt").textContent="Telefon: "+SHOP.phoneText;
+$("#fAddr").textContent=SHOP.address;$("#fPhone").textContent=SHOP.phoneText;$("#fHours").textContent="Her gün açık";
+$("#mapBtn").href=SHOP.maps;$("#revBtn").href=SHOP.review;$("#bCall").href="tel:"+SHOP.phone;
+const hi="Merhaba "+SHOP.name+", bir sorum var.";["#hWa","#bWa"].forEach(s=>$(s).href=wa(hi));
+{const dw=now.getDay();$("#hours").innerHTML=[1,2,3,4,5,6,0].map(i=>{const[d,a,b]=SHOP.hours[i];return'<tr'+(i===dw?' class="today"':'')+"><td>"+d+"</td><td>"+String(a).padStart(2,"0")+":00 – "+b+":00</td></tr>"}).join("")}
+$("#zones").innerHTML=SHOP.zones.map(z=>"<tr><td>"+esc(z[0])+"</td><td>"+esc(z[2])+"</td></tr>").join("")+"<tr><td>"+tl(SHOP.freeOver)+" üzeri</td><td>Ücretsiz</td></tr>";
+
+/* nav, tiles, brands */
+const cnt=sp=>P.filter(p=>p.sp===sp).length;
+$("#nav").innerHTML=Object.entries(SP).map(([k,[n]])=>'<a href="#'+k+'"><svg class="i" style="width:20px;height:20px;color:'+SP[k][1]+'"><use href="#c-'+k+'"/></svg>'+n+"</a>").join("")+'<a class="hot" href="#firsatlar">Fırsatlar</a><a href="#tum-urunler">Tüm ürünler</a><a href="#toptan">Toptan</a><a href="#kuafor">Kuaför</a>';
+$("#cats").innerHTML=Object.entries(SP).map(([k,[n,c]])=>'<a class="cat" href="#'+k+'"><span class="ic" style="background:'+c+'1f;color:'+c+'"><svg><use href="#c-'+k+'"/></svg></span><b>'+n+"</b><span>"+cnt(k)+" ürün</span></a>").join("");
+$("#fCats").innerHTML=Object.entries(SP).map(([k,[n]])=>'<li><a href="#'+k+'">'+n+"</a></li>").join("");
+const BR=[...new Set(P.map(p=>p.br))].filter(b=>b!=="Pati Durağı").sort((a,b)=>P.filter(p=>p.br===b).length-P.filter(p=>p.br===a).length);
+$("#brands").innerHTML=BR.slice(0,12).map(b=>'<button type="button" data-br="'+esc(b)+'">'+esc(b)+"</button>").join("");
+
+/* cards */
+let cart=st.get("cart",{});
+const qty=id=>Object.keys(cart).filter(k=>k.split("|")[0]==id).reduce((s,k)=>s+cart[k],0);
+function card(p){const q=cart[p.id+"|0"]||0,op=oldP(p);
+ return'<article class="prod"><button class="pimg" type="button" data-open="'+p.id+'" style="background:'+p.col+'14;color:'+p.col+'" aria-label="'+esc(p.br+" "+p.n)+' ayrıntı"><span class="badges">'+(p.o?'<span class="bd d">%'+pct(p)+" indirim</span>":"")+(p.b==="b"?'<span class="bd">Çok satan</span>':"")+(p.b==="n"?'<span class="bd n">Yeni</span>':"")+'</span><svg><use href="#p-'+p.f+'"/></svg>'+lbl(p)+'</button>'+
+ '<span class="br">'+esc(p.br)+'</span><button class="nm" type="button" data-open="'+p.id+'">'+esc(p.n)+'</button><span class="sz">'+esc(p.sz.map(s=>s.l).join(" · "))+"</span>"+
+ '<div class="pr"><span class="price">'+tl(p.sz[0].p)+"</span>"+(op?'<span class="old">'+tl(op)+"</span>":"")+"</div>"+
+ (q?'<div class="step"><button type="button" data-d="-1" data-k="'+p.id+'|0" aria-label="Azalt">−</button><b>'+q+'</b><button type="button" data-d="1" data-k="'+p.id+'|0" aria-label="Artır">+</button></div>':'<button class="add" type="button" data-add="'+p.id+'|0">Sepete ekle</button>')+"</article>"}
+function renderHome(){
+ $("#rowDeal").innerHTML=P.filter(p=>p.o).sort((a,b)=>pct(b)-pct(a)).slice(0,10).map(card).join("");
+ $("#gridBest").innerHTML=[...P].sort((a,b)=>b.rank-a.rank).slice(0,8).map(card).join("");
+}
+
+/* catalog */
+const F={sp:"",sub:"",brs:new Set(),min:"",max:"",disc:false,q:"",sort:"rec",n:24};
+function list(){let L=P.filter(p=>(!F.sp||p.sp===F.sp)&&(!F.sub||p.sub===F.sub)&&(!F.brs.size||F.brs.has(p.br))&&(!F.disc||p.o)&&(F.min===""||p.sz[0].p>=+F.min)&&(F.max===""||p.sz[0].p<=+F.max));
+ if(F.q){const w=norm(F.q).split(/\s+/).filter(Boolean);L=L.filter(p=>{const h=norm(p.br+" "+p.n+" "+p.sub+" "+SP[p.sp][0]);return w.every(x=>h.includes(x))})}
+ const S={rec:(a,b)=>b.rank-a.rank,asc:(a,b)=>a.sz[0].p-b.sz[0].p,desc:(a,b)=>b.sz[0].p-a.sz[0].p,disc:(a,b)=>pct(b)-pct(a),name:(a,b)=>a.n.localeCompare(b.n,"tr")};return L.sort(S[F.sort])}
+function renderCat(){
+ const L=list();
+ $("#cTitle").textContent=F.q?'"'+F.q+'" için sonuçlar':F.disc&&!F.sp?"Fırsat ürünleri":F.sub||(F.sp?SP[F.sp][0]+" ürünleri":"Tüm ürünler");
+ $("#cCount").textContent=L.length+" ürün";
+ $("#crumb").innerHTML='<button type="button" data-home>Ana sayfa</button>'+(F.sp?' / <button type="button" data-sp="'+F.sp+'">'+SP[F.sp][0]+"</button>":"")+(F.sub?" / "+esc(F.sub):"");
+ $("#subs").innerHTML=F.sp?['<button class="chip" type="button" data-sub="" aria-pressed="'+!F.sub+'">Hepsi</button>',...SUB[F.sp].map(s=>'<button class="chip" type="button" data-sub="'+esc(s)+'" aria-pressed="'+(F.sub===s)+'">'+esc(s)+"</button>")].join(""):"";
+ $("#subs").hidden=!F.sp;
+ const base=P.filter(p=>!F.sp||p.sp===F.sp);
+ $("#fSp").innerHTML=Object.entries(SP).map(([k,[n]])=>'<label><input type="radio" name="fsp" value="'+k+'"'+(F.sp===k?" checked":"")+"> "+n+"<small>"+cnt(k)+"</small></label>").join("")+'<label><input type="radio" name="fsp" value=""'+(!F.sp?" checked":"")+"> Hepsi<small>"+P.length+"</small></label>";
+ const brs=[...new Set(base.map(p=>p.br))].sort((a,b)=>a.localeCompare(b,"tr"));
+ $("#fBr").innerHTML=brs.map(b=>'<label><input type="checkbox" value="'+esc(b)+'"'+(F.brs.has(b)?" checked":"")+"> "+esc(b)+"<small>"+base.filter(p=>p.br===b).length+"</small></label>").join("");
+ $("#fDisc").checked=F.disc;$("#sort").value=F.sort;
+ $("#cGrid").innerHTML=L.length?L.slice(0,F.n).map(card).join(""):'<div class="empty">Bu filtrelerle ürün bulunamadı. Filtreleri temizleyin ya da bize WhatsApp\'tan yazın, getirelim.</div>';
+ $("#moreBtn").hidden=L.length<=F.n;$("#moreBtn").textContent="Daha fazla göster ("+(L.length-F.n)+")";
+}
+function show(view){$("#home").hidden=view!=="home";$("#catalog").hidden=view!=="catalog";$$(".nav a").forEach(a=>a.setAttribute("aria-current",String(a.getAttribute("href")==="#"+(location.hash.slice(1)||"_"))))}
+function openCat(o){Object.assign(F,{sp:"",sub:"",disc:false,q:"",n:24},o);F.brs=new Set(o&&o.brs||[]);show("catalog");renderCat();window.scrollTo(0,0)}
+function route(){const h=location.hash.slice(1);
+ if(SP[h])openCat({sp:h});else if(h==="firsatlar")openCat({disc:true,sort:"disc"});else if(h==="tum-urunler")openCat({});
+ else{show("home");const t=h&&document.getElementById(h);if(t)t.scrollIntoView();else if(!h)window.scrollTo(0,0)}}
+window.addEventListener("hashchange",route);
+document.addEventListener("click",e=>{
+ const hm=e.target.closest("[data-home]");if(hm){e.preventDefault();history.pushState("",document.title,location.pathname);show("home");window.scrollTo(0,0);return}
+ const g=e.target.closest("[data-go]");if(g){location.hash=g.dataset.go;return}
+ const br=e.target.closest("[data-br]");if(br){openCat({brs:[br.dataset.br]});return}
+ const sp=e.target.closest("[data-sp]");if(sp){location.hash=sp.dataset.sp;route();return}
+ const sb=e.target.closest("[data-sub]");if(sb){F.sub=sb.dataset.sub;F.n=24;renderCat();return}
+ const op=e.target.closest("[data-open]");if(op){openP(+op.dataset.open);return}
+ const ad=e.target.closest("[data-add]");if(ad){add(ad.dataset.add);return}
+ const dd=e.target.closest("[data-d]");if(dd){chg(dd.dataset.k,+dd.dataset.d);return}
+});
+$("#fSp").addEventListener("change",e=>{F.sp=e.target.value;F.sub="";F.brs.clear();renderCat()});
+$("#fBr").addEventListener("change",e=>{e.target.checked?F.brs.add(e.target.value):F.brs.delete(e.target.value);F.n=24;renderCat()});
+$("#fDisc").addEventListener("change",e=>{F.disc=e.target.checked;renderCat()});
+["#pMin","#pMax"].forEach(s=>$(s).addEventListener("input",e=>{F[s==="#pMin"?"min":"max"]=e.target.value;renderCat()}));
+$("#sort").addEventListener("change",e=>{F.sort=e.target.value;renderCat()});
+$("#moreBtn").addEventListener("click",()=>{F.n+=24;renderCat()});
+$("#fClear").addEventListener("click",()=>{Object.assign(F,{sub:"",min:"",max:"",disc:false});F.brs.clear();$("#pMin").value="";$("#pMax").value="";renderCat()});
+const filt=$("#filt");$("#fOpen").addEventListener("click",()=>{filt.classList.add("on");$("#scrim").classList.add("on")});
+$("#fDone").addEventListener("click",()=>{filt.classList.remove("on");$("#scrim").classList.remove("on")});
+
+/* search */
+const q=$("#q"),sg=$("#sugg");
+q.addEventListener("input",()=>{const v=q.value.trim();if(v.length<2){sg.hidden=true;return}
+ const L=P.filter(p=>{const h=norm(p.br+" "+p.n+" "+p.sub);return norm(v).split(/\s+/).every(x=>h.includes(x))});
+ sg.innerHTML=(L.length?L.slice(0,6).map(p=>'<button type="button" data-open="'+p.id+'"><svg style="color:'+p.col+'"><use href="#p-'+p.f+'"/></svg><span><span class="br">'+esc(p.br)+"</span><br>"+esc(p.n)+'</span><b class="price" style="font-size:16px">'+tl(p.sz[0].p)+"</b></button>").join("")+'<button type="button" class="all" id="allRes">Tüm sonuçlar ('+L.length+")</button>":'<p class="note" style="padding:14px">Sonuç yok. Aradığınızı WhatsApp\'tan sorun, getirelim.</p>');sg.hidden=false});
+q.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();doSearch()}if(e.key==="Escape")sg.hidden=true});
+function doSearch(){const v=q.value.trim();if(!v)return;sg.hidden=true;openCat({q:v});q.blur()}
+sg.addEventListener("click",e=>{if(e.target.closest("#allRes"))doSearch();else sg.hidden=true});
+document.addEventListener("click",e=>{if(!e.target.closest(".search"))sg.hidden=true});
+
+/* product modal */
+let cur=null,curS=0,curQ=1;
+function openP(id){cur=byId(id);curS=0;curQ=1;renderP();$("#pm").classList.add("on");$("#scrim").classList.add("on");sg.hidden=true;setTimeout(()=>$("#pm .x").focus(),30)}
+function renderP(){const p=cur,s=p.sz[curS],op=p.o?Math.round(s.p*p.o/10)*10:0,g=grams(),isM=s.kg&&(p.sp===pet.sp);
+ $("#pbox").innerHTML='<button class="x" type="button" data-close aria-label="Kapat">×</button><div class="pimg" style="background:'+p.col+'18;color:'+p.col+'"><span class="badges">'+(p.o?'<span class="bd d">%'+pct(p)+" indirim</span>":"")+'</span><svg><use href="#p-'+p.f+'"/></svg>'+lbl(p)+'</div>'+
+ '<div class="pd"><span class="br">'+esc(p.br)+(p.sub?" · "+esc(p.sub):"")+'</span><h2 id="pmName">'+esc(p.n)+'</h2><div class="pr"><span class="price" style="font-size:28px">'+tl(s.p)+"</span>"+(op?'<span class="old">'+tl(op)+"</span>":"")+(s.kg?'<span class="note">'+tl(s.p/s.kg)+"/kg</span>":"")+"</div>"+
+ (p.sz.length>1?'<div><span class="note" style="font-weight:800">Boyut</span><div class="sizes">'+p.sz.map((z,i)=>'<button class="chip" type="button" data-sz="'+i+'" aria-pressed="'+(i===curS)+'">'+esc(z.l)+"</button>").join("")+"</div></div>":'<span class="sz">'+esc(s.l)+"</span>")+
+ (isM&&g?'<div class="hint">'+esc(pet.name.trim()||"Dostunuz")+" için günde ~"+g+" g: bu torba yaklaşık <b>"+Math.floor(s.kg*1000/g)+" gün</b> yeter.</div>":(s.kg?'<div class="hint">Günlük porsiyonu görmek için ana sayfada <a href="#dostun" data-close>dostunuzu tanıtın</a>.</div>':""))+
+ '<div style="display:flex;gap:8px"><div class="step" style="width:130px"><button type="button" data-q="-1" aria-label="Azalt">−</button><b>'+curQ+'</b><button type="button" data-q="1" aria-label="Artır">+</button></div><button class="btn red" type="button" data-padd style="flex:1">Sepete ekle · '+tl(s.p*curQ)+"</button></div>"+
+ '<a class="btn ghost" href="'+wa("Merhaba "+SHOP.name+", "+p.br+" "+p.n+" ("+s.l+") hakkında bilgi almak istiyorum.")+'" target="_blank" rel="noopener"><svg class="i"><use href="#i-wa"/></svg>WhatsApp\'tan sor</a>'+
+ (s.kg?'<button class="link" type="button" data-prem style="text-align:left">Bu mama bitmeden bana hatırlatın</button>':"")+"</div>"}
+$("#pbox").addEventListener("click",e=>{
+ const z=e.target.closest("[data-sz]");if(z){curS=+z.dataset.sz;renderP();return}
+ const qq=e.target.closest("[data-q]");if(qq){curQ=Math.max(1,curQ+ +qq.dataset.q);renderP();return}
+ if(e.target.closest("[data-padd]")){const k=cur.id+"|"+curS;cart[k]=(cart[k]||0)+curQ;saveCart();toast(cur.n.split(",")[0]+" sepette");closeAll();return}
+ if(e.target.closest("[data-prem]")){const s=cur.sz[curS],g=grams()||60,d=Math.floor(s.kg*1000/g);const t="Merhaba "+SHOP.name+", "+cur.br+" "+cur.n+" ("+s.l+") için hatırlatma listesine eklenmek istiyorum. Tahmini bitiş: "+fmtD(addD(now,d))+". Bitmeden üç gün önce yazar mısınız?";window.open(wa(t),"_blank")||(location.href=wa(t));return}
+ if(e.target.closest("[data-close]"))closeAll()});
+
+/* cart */
+function add(k){cart[k]=(cart[k]||0)+1;saveCart();const p=byId(k.split("|")[0]);toast(p.n.split(",")[0]+" sepette")}
+function chg(k,d){cart[k]=Math.max(0,(cart[k]||0)+d);if(!cart[k])delete cart[k];saveCart()}
+function saveCart(){st.set("cart",cart);renderCart();if(!$("#home").hidden)renderHome();else renderCat()}
+let mode="eve",payM="kapikart";
+const PAYS=[["kapikart","Kapıda kartla","Kurye POS'u ya da telefonuyla"],["kapinakit","Kapıda nakit",""],["link","Şimdi kartla öde","Güvenli ödeme sayfası açılır"],["havale","Havale / EFT","IBAN'ı WhatsApp'tan iletiriz"]];
+$("#pay").innerHTML=PAYS.map(([v,l,s])=>'<label class="opt"><input type="radio" name="pay" value="'+v+'"'+(v===payM?" checked":"")+"><span>"+l+(s?"<small>"+s+"</small>":"")+"</span></label>").join("");
+$("#pay").addEventListener("change",e=>{payM=e.target.value;renderCart()});
+$("#cZone").innerHTML=SHOP.zones.map((z,i)=>'<option value="'+i+'">'+esc(z[0])+" · "+esc(z[2])+"</option>").join("");
+function slots(){const h=now.getHours(),nx=mode==="eve"&&SHOP.zones[+$("#cZone").value][1],o=[];if(!nx){if(h<15)o.push("Bugün 16:00–18:00");if(h<19)o.push("Bugün 19:00–21:00")}o.push("Yarın 11:00–13:00","Yarın 16:00–18:00","Yarın 19:00–21:00");return o}
+function renderSlots(){$("#cSlot").innerHTML=slots().map(s=>"<option>"+s+"</option>").join("")}
+$("#dMode").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;mode=b.dataset.v;$$("#dMode .chip").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));$("#zoneSec").hidden=mode!=="eve";renderSlots();renderCart()});
+$("#cZone").addEventListener("change",()=>{renderSlots();renderCart()});["#cSlot","#cName"].forEach(s=>$(s).addEventListener("input",renderCart));
+function totals(){const ks=Object.keys(cart).filter(k=>byId(k.split("|")[0]));const line=k=>{const[id,si]=k.split("|"),p=byId(id),s=p.sz[+si]||p.sz[0];return{p,s,q:cart[k]}};
+ const sub=ks.reduce((a,k)=>{const L=line(k);return a+L.s.p*L.q},0),n=ks.reduce((a,k)=>a+cart[k],0),fee=mode==="eve"&&sub>0&&sub<SHOP.freeOver?SHOP.fee:0;return{ks,line,sub,n,fee,tot:sub+fee}}
+function renderCart(){const{ks,line,sub,n,fee,tot}=totals();
+ $("#hdTotal").textContent=n?tl(tot):"Sepet";$("#bTotal").textContent=n?"Sepet · "+tl(tot):"Sepet boş";
+ $("#items").innerHTML=ks.length?ks.map(k=>{const{p,s,q}=line(k);return'<div class="it"><div><b>'+esc(p.br+" "+p.n)+'</b><div class="note">'+esc(s.l)+" · "+tl(s.p)+'</div></div><div class="step"><button type="button" data-d="-1" data-k="'+k+'" aria-label="Azalt">−</button><b>'+q+'</b><button type="button" data-d="1" data-k="'+k+'" aria-label="Artır">+</button></div></div>'}).join(""):'<p class="empty" style="margin-top:14px">Sepetiniz boş. Aramadan ya da kategorilerden ürün ekleyin.</p>';
+ const left=SHOP.freeOver-sub;$("#free").innerHTML=mode!=="eve"?"Mağazadan teslim almada ücret yok.":left>0?"Ücretsiz teslimata "+tl(left)+' kaldı<div class="meter"><i style="width:'+Math.min(100,sub/SHOP.freeOver*100)+'%"></i></div>':'Teslimat ücretsiz<div class="meter"><i style="width:100%"></i></div>';
+ $("#sum").innerHTML="<div><span>Ara toplam</span><b>"+tl(sub)+"</b></div><div><span>Teslimat</span><b>"+(fee?tl(fee):"Ücretsiz")+'</b></div><div class="tot"><span>Toplam</span><span>'+tl(tot)+"</span></div>";
+ const pl=PAYS.find(x=>x[0]===payM)[1];
+ const msg="Merhaba "+SHOP.name+", sipariş vermek istiyorum:\n"+ks.map(k=>{const{p,s,q}=line(k);return"• "+q+" x "+p.br+" "+p.n+" ("+s.l+")"}).join("\n")+"\nToplam: "+tl(tot)+(fee?" (teslimat dahil)":"")+"\nTeslimat: "+(mode==="eve"?SHOP.zones[+$("#cZone").value][0]:"Mağazadan alacağım")+", "+$("#cSlot").value+"\nÖdeme: "+pl+"\nİsim / not: "+($("#cName").value.trim()||"-");
+ $("#sendCart").href=ks.length?wa(msg):wa("Merhaba "+SHOP.name+", sipariş vermek istiyorum.");
+ $("#payBtn").hidden=!(payM==="link"&&ks.length);$("#payTxt").textContent="Kartla öde · "+tl(tot)}
+$("#items").addEventListener("click",e=>{const b=e.target.closest("[data-d]");if(b){e.stopPropagation();chg(b.dataset.k,+b.dataset.d)}});
+$("#payBtn").addEventListener("click",()=>{if(SHOP.payLink){window.open(SHOP.payLink,"_blank");return}$("#mP").textContent="Gerçek sitede bu buton dükkânın iyzico ya da PayTR ödeme sayfasını açar; müşteri "+tl(totals().tot)+" tutarı orada kartla öder, para doğrudan dükkânın hesabına geçer.";$("#modal").classList.add("on")});
+$("#mClose").addEventListener("click",()=>$("#modal").classList.remove("on"));
+function openCart(){$("#drawer").classList.add("on");$("#drawer").setAttribute("aria-hidden","false");$("#scrim").classList.add("on");$("#closeCart").focus()}
+function closeAll(){$("#drawer").classList.remove("on");$("#drawer").setAttribute("aria-hidden","true");$("#pm").classList.remove("on");filt.classList.remove("on");$("#scrim").classList.remove("on")}
+["#openCart","#bCart"].forEach(s=>$(s).addEventListener("click",openCart));["#closeCart","#scrim"].forEach(s=>$(s).addEventListener("click",closeAll));
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeAll();$("#modal").classList.remove("on")}});
+$("#askBtn").addEventListener("click",()=>add("999|0"));
+
+/* hero slider */
+const tr=$("#track");const go=d=>{const w=tr.clientWidth,i=Math.round(tr.scrollLeft/w);tr.scrollTo({left:((i+d+3)%3)*w,behavior:"smooth"})};
+$("#prev").addEventListener("click",()=>go(-1));$("#next").addEventListener("click",()=>go(1));
+tr.addEventListener("scroll",()=>{const i=Math.round(tr.scrollLeft/tr.clientWidth);$$("#dots i").forEach((d,j)=>d.classList.toggle("on",j===i))},{passive:true});
+tr.addEventListener("keydown",e=>{if(e.key==="ArrowRight")go(1);if(e.key==="ArrowLeft")go(-1)});tr.tabIndex=0;
+
+/* pet */
+let pet=Object.assign({name:"",sp:"kedi",age:"kisir",kg:4},st.get("pet",{}));
+$("#pName").value=pet.name;$("#pKg").value=pet.kg;$("#pSp").value=pet.sp;$("#pAge").value=pet.age;
+function grams(){const kg=Math.min(80,Math.max(.5,+pet.kg||1)),r=70*kg**.75,F2=pet.sp==="kedi"?{yavru:2.5,yetiskin:1.4,kisir:1.2,yasli:1.1}:{yavru:2.5,yetiskin:1.8,kisir:1.6,yasli:1.4};return Math.round(r*F2[pet.age]/3.7/5)*5}
+const petM=()=>P.filter(p=>p.sp===pet.sp&&p.sub==="Kuru mama"&&(!p.age||p.age===pet.age)).sort((a,b)=>b.rank-a.rank);
+function renderPet(){const g=grams(),m=petM()[0],s=m&&(m.sz.find(z=>z.kg>=2)||m.sz[0]),d=s?Math.floor(s.kg*1000/g):0;
+ $("#pLbl").textContent=(pet.name.trim()||"Dostunuz")+" için günlük kuru mama";$("#pG").innerHTML=g+" <small>g</small>";
+ $("#pDays").textContent=d+" gün";$("#pDays").previousSibling.textContent=(s?s.l:"")+" torba yeter";$("#pEnd").textContent=fmtD(addD(now,d));
+ $("#pMini").innerHTML=petM().slice(0,3).map(p=>'<button type="button" data-open="'+p.id+'">'+esc(p.br)+" "+esc(p.n)+"<b>"+tl(p.sz[0].p)+"</b></button>").join("");
+ st.set("pet",pet)}
+["#pName","#pKg","#pSp","#pAge"].forEach(s=>$(s).addEventListener("input",e=>{const k={"#pName":"name","#pKg":"kg","#pSp":"sp","#pAge":"age"}[s];pet[k]=s==="#pKg"?parseFloat(String(e.target.value).replace(",","."))||pet.kg:e.target.value;
+ if(s==="#pSp"){pet.kg=pet.sp==="kopek"?12:4;$("#pKg").value=pet.kg}renderPet()}));
+$("#pRemind").addEventListener("click",()=>{const t="Merhaba "+SHOP.name+", mama hatırlatma listesine eklenmek istiyorum.\nDostum: "+(pet.name.trim()||"-")+" ("+(pet.sp==="kedi"?"kedi":"köpek")+", "+pet.kg+" kg), günde ~"+grams()+" g.\nTahmini bitiş: "+$("#pEnd").textContent+". Bitmeden üç gün önce yazar mısınız?";window.open(wa(t),"_blank")||(location.href=wa(t))});
+
+/* wholesale + groom */
+const W=[["Yetişkin kedi maması","15 kg çuval"],["Yetişkin köpek maması","15 kg çuval"],["Sokak hayvanı maması","20 kg çuval"],["Topaklanan kedi kumu","10 L, 4'lü koli"],["Yaş kedi maması","85 g, 24'lü koli"]];const wq=W.map(()=>0);
+function renderW(){$("#wList").innerHTML=W.map(([n,d],i)=>'<li><div><b>'+esc(n)+"</b><small>"+esc(d)+'</small></div><div class="step"><button type="button" data-w="'+i+'" data-wd="-1" aria-label="Azalt">−</button><b style="min-width:26px;text-align:center">'+wq[i]+'</b><button type="button" data-w="'+i+'" data-wd="1" aria-label="Artır">+</button></div></li>').join("")}
+$("#wList").addEventListener("click",e=>{const b=e.target.closest("[data-w]");if(!b)return;wq[+b.dataset.w]=Math.max(0,wq[+b.dataset.w]+ +b.dataset.wd);$("#wErr").textContent="";renderW()});
+$("#wZone").innerHTML=SHOP.zones.map(z=>"<option>"+esc(z[0])+"</option>").join("")+"<option>Mağazadan alacağım</option>";
+$("#wForm").addEventListener("submit",e=>{e.preventDefault();const L=W.map(([n,d],i)=>wq[i]?"• "+wq[i]+" x "+n+" ("+d+")":"").filter(Boolean);if(!L.length){$("#wErr").textContent="En az bir ürünün miktarını seçin.";return}
+ const t="Merhaba "+SHOP.name+", toptan fiyat almak istiyorum.\n"+L.join("\n")+"\nAlan: "+($("#wWho").value.trim()||"-")+"\nTeslim: "+$("#wZone").value;window.open(wa(t),"_blank")||(location.href=wa(t))});
+$("#svc").innerHTML=SVC.map(([n,p])=>"<li><span>"+esc(n)+"</span><b>"+tl(p)+"</b></li>").join("");
+$("#gSvc").innerHTML=SVC.map(([n],i)=>'<option value="'+i+'">'+esc(n)+"</option>").join("");
+const GD=[];for(let i=0;GD.length<6&&i<9;i++){const d=addD(now,i);if(d.getDay()!==0&&!(i===0&&now.getHours()>=16))GD.push(d)}
+$("#gDay").innerHTML=GD.map((d,i)=>'<option value="'+i+'">'+d.toLocaleDateString("tr-TR",{weekday:"short",day:"numeric",month:"short"})+"</option>").join("");
+$("#gTime").innerHTML=["10:00","11:30","13:00","14:30","16:00","17:30"].map(s=>"<option>"+s+"</option>").join("");
+$("#gSend").addEventListener("click",()=>{const t="Merhaba "+SHOP.name+", randevu istiyorum.\nHizmet: "+SVC[+$("#gSvc").value][0]+"\nGün: "+$("#gDay").selectedOptions[0].textContent+", "+$("#gTime").value+(pet.name.trim()?"\nDostum: "+pet.name.trim():"");window.open(wa(t),"_blank")||(location.href=wa(t))});
+
+renderHome();renderSlots();renderCart();renderPet();renderW();route();
+}
+</script>
+</body>
+</html>
